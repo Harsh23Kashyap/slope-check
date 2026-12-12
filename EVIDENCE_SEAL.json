@@ -1,0 +1,12 @@
+{
+  "PROTOCOL.md": "b3ba739c139c4c1a48550408c1cda8ecb179da1462fe6117a486e941ff16f4cf",
+  "SOURCE_PIN.json": "8843c44048fa8cc68aca722f4660e5c3712eb954290ce7ae5a3179cf138d8f68",
+  "requirements.txt": "0725ca5ca3fa8ec4e0a7db4c2b4fd3a9d52b2d712fd89d48ba0fb4b9657ee63a",
+  "vendor/dotears.py": "6c00df1235a1ca06e5f264525dec48e5f7b7f90fd58e4eb56314d050be0f225c",
+  "vendor/LICENSE": "0fd04618b711922817470cf62e2d31c901b815ee4640c67d458f84226d1bbfab",
+  "scripts/audit.py": "3a13437ec8d2be0a834450afbd4e3be41695b02c4df1151e7aba399fe301a4a1",
+  "scripts/check_audit.py": "4f6b44bb969a513aeccc13eff79768673823fa83e5a2c9e0b9dfd470ac592765",
+  "results/audit.json": "d1c42085d9c5af41a80d6707230e0b8391cc3f55b04317140f7af73998bea1f7",
+  "results/summary.json": "33fb0f93323cb9dbb9c06e8031f52d8311f2a34ef87e4b1e5c11293fb201790c",
+  "results/step-sensitivity.json": "bc0471f889b775d5d652ab25ef277d4eaac72d770e824ec1448b44f3de511f42"
+}

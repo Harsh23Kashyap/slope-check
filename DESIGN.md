@@ -1,0 +1,7 @@
+# Slope Check — design contract
+
+An interactive numerical workbench for a researcher checking the derivative of an intervention loss. Warm ivory paper, burgundy native-gradient markers, deep forest reference/candidate markers, bronze selection. Large Georgia display with readable Trebuchet body, monospace numerical values. Asymmetric introduction beside a compact measured result; the explorer is the main exhibit, not a wall of report text.
+
+Choose dimension, draw, evaluation matrix, regime control and finite-difference step. Click an off-diagonal matrix cell to compare the three slopes. The SVG compares measured values on a shared signed axis; the table exposes exact values. A finite user-triggered three-stage explanation highlights loss mask, returned slope, corrected slope; static stepping always works and reduced motion suppresses transitions. There are no decorative infinite animations.
+
+Methods and limitations are progressive disclosures. Download the selected evidence and save a local review note. Data fetch error includes retry. Native controls/semantic labels, skip link, visible focus, touch targets, keyboard matrix selection, responsive single-column phone layout, scrollable data table. No custom cursor, public design editor, tool credit or editable scientific claims; these generic skill defaults would conflict with source-bound evidence. All research/source attribution and MIT notices remain.

@@ -1,0 +1,10 @@
+{
+  "audit.json": {
+    "sha256": "d1c42085d9c5af41a80d6707230e0b8391cc3f55b04317140f7af73998bea1f7",
+    "fresh_byte_equal": true
+  },
+  "summary.json": {
+    "sha256": "33fb0f93323cb9dbb9c06e8031f52d8311f2a34ef87e4b1e5c11293fb201790c",
+    "fresh_byte_equal": true
+  }
+}

@@ -1,6 +1,7 @@
 """Explicit scalar derivative check, independent of matrix-gradient implementation."""
 import json
 import math
+import sys
 from pathlib import Path
 import numpy as np
 from audit import cases
@@ -42,5 +43,6 @@ for control in (False,True):
         errors=[max(abs(c[method]-c['finite_difference']['1e-05']) for c in r['coordinates']) for r in group]
         stats[method]={'row_count':len(errors),'rows_above_1e-5':sum(e>1e-5 for e in errors),'median_max_abs_error':float(np.median(errors)),'max_abs_error':max(errors)}
     summary['groups']['observational_only' if control else 'all_regimes']=stats
-(root/'results/summary.json').write_text(json.dumps(summary,indent=2,allow_nan=False)+'\n')
+if '--verify-only' not in sys.argv:
+    (root/'results/summary.json').write_text(json.dumps(summary,indent=2,allow_nan=False)+'\n')
 print(json.dumps(summary,indent=2))
