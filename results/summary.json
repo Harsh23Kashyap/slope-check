@@ -1,0 +1,34 @@
+{
+  "rows": 360,
+  "scalar_oracle_max_abs_error": 1.4210854715202004e-13,
+  "groups": {
+    "all_regimes": {
+      "native": {
+        "row_count": 180,
+        "rows_above_1e-5": 180,
+        "median_max_abs_error": 0.3247133750979341,
+        "max_abs_error": 0.7612807298963702
+      },
+      "candidate": {
+        "row_count": 180,
+        "rows_above_1e-5": 0,
+        "median_max_abs_error": 4.149844912149092e-10,
+        "max_abs_error": 4.7549975068506e-09
+      }
+    },
+    "observational_only": {
+      "native": {
+        "row_count": 180,
+        "rows_above_1e-5": 0,
+        "median_max_abs_error": 4.803355213578442e-10,
+        "max_abs_error": 4.684096666096593e-09
+      },
+      "candidate": {
+        "row_count": 180,
+        "rows_above_1e-5": 0,
+        "median_max_abs_error": 4.803349662463319e-10,
+        "max_abs_error": 4.684068244387163e-09
+      }
+    }
+  }
+}
