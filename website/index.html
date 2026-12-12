@@ -1,10 +1,295 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A numerical audit of the intervention loss gradient in the released dotears implementation."><title>Slope Check · Intervention loss audit</title><link rel="stylesheet" href="style.css"><script src="app.js" defer></script></head>
-<body><a class="skip" href="#explorer">Skip to the explorer</a><header><a class="wordmark" href="#">Slope Check<span> / dotears</span></a><a href="https://github.com/Harsh23Kashyap/slope-check">Code & evidence ↗</a></header>
-<main><section class="intro"><div><p class="eyebrow">A closer look at intervention learning</p><h1>The loss changes.<br>Does its slope?</h1><p class="lede">An intervention removes incoming edges from the loss. Its derivative should remove those same contributions.</p><a class="primary" href="#explorer">Inspect a coordinate <span aria-hidden="true">↓</span></a></div><aside aria-label="Measured finding"><p class="eyebrow">Pinned implementation · authored data</p><div class="fraction">180<span> / 180</span></div><h2>intervention checks disagree</h2><p>The released gradient exceeds the registered numerical tolerance. Applying the same intervention mask passes all 180 checks.</p><p class="quiet">Derivative consistency only. Better graph recovery has not been tested.</p></aside></section>
-<section id="explorer" tabindex="-1"><div class="section-head"><div><p class="eyebrow">01 / The workbench</p><h2>Follow one edge.</h2></div><p>Pick a coefficient. Compare the returned slope with the loss’s numerical derivative.</p></div><div id="load" role="status">Loading the saved audit…</div><button id="retry" hidden>Retry loading evidence</button><div id="desk" hidden><form id="controls"><label>Variables<select id="dimension"><option>3</option><option>4</option><option>6</option></select></label><label>Draw<select id="seed"></select></label><label>Evaluation matrix<select id="point"><option value="zero">Zero weights</option><option value="true">Generating weights</option><option value="dense" selected>Dense trial weights</option></select></label><label>Loss regimes<select id="control"><option value="false">Observations + interventions</option><option value="true">Observations only · control</option></select></label><label>Difference step<select id="step"><option value="0.0001">0.0001</option><option value="1e-05" selected>0.00001</option><option value="1e-06">0.000001</option></select></label></form>
-<div class="workbench"><div class="matrix-wrap"><h3>Coefficient map</h3><p class="quiet">Rows: source. Columns: destination.<br>Select an incoming edge to inspect its slope.</p><div id="matrix" role="group" aria-label="Choose an off-diagonal coefficient"></div><p id="selected" aria-live="polite"></p><p class="key"><span class="swatch"></span> Error magnitude shown by fill</p></div><div class="measurement"><div class="chart-top"><h3>Three slopes, one loss</h3><span id="verdict"></span></div><div class="chart-scroll" tabindex="0" role="region" aria-label="Slope comparison chart; scroll horizontally on small screens"><svg id="chart" viewBox="0 0 660 240" role="img" aria-labelledby="chartTitle chartDesc"><title id="chartTitle">Coordinate derivative comparison</title><desc id="chartDesc"></desc><g id="plot"></g></svg></div><p class="chart-hint quiet">On a narrow screen, scroll the chart horizontally to inspect its full axis.</p><dl id="numbers"></dl><p class="quiet">The difference-step control checks numerical sensitivity. Both analytic values stay fixed.</p></div></div>
-<div class="explain"><div><p class="eyebrow">02 / Why the mask matters</p><h3 id="stage-title">1. Cut an incoming column</h3><p id="stage-text">For an intervention on node j, the loss uses W with column j set to zero. Changing a coefficient in that column cannot change that regime’s loss.</p></div><div class="stepper"><button id="previous" aria-label="Previous explanation step">←</button><button id="play">Play explanation</button><button id="next" aria-label="Next explanation step">→</button></div><svg viewBox="0 0 480 130" role="img" aria-label="A three-stage explanation: masked loss, unmasked gradient, matching masked gradient"><path d="M80 64H400" stroke="#a18e7f" stroke-width="2"/><g id="stage-nodes"><circle cx="80" cy="64" r="28"/><circle cx="240" cy="64" r="28"/><circle cx="400" cy="64" r="28"/></g><g fill="#f8f3e9" text-anchor="middle" font-size="20"><text x="80" y="71">1</text><text x="240" y="71">2</text><text x="400" y="71">3</text></g><g text-anchor="middle" font-size="14" fill="#453f38"><text x="80" y="120">Loss mask</text><text x="240" y="120">Returned slope</text><text x="400" y="120">Matched mask</text></g></svg></div>
-<details><summary>Exact values for every coordinate in this selection</summary><div class="table-scroll" tabindex="0" role="region" aria-label="Coordinate results table"><table><thead><tr><th>Edge</th><th>Released slope</th><th>Masked slope</th><th>Numerical slope</th><th>Released error</th></tr></thead><tbody id="rows"></tbody></table></div></details>
-<div class="review"><div><h3>Keep a review note</h3><label for="note">Your interpretation · stored on this device</label><textarea id="note" rows="3" maxlength="4000" placeholder="What would you check before running an optimizer?"></textarea><p id="note-status" role="status"></p></div><div class="exports"><button id="download">Download this check · JSON</button><button id="csv">Download coordinate table · CSV</button></div></div></div></section>
-<section class="reading"><p class="eyebrow">03 / What this establishes</p><h2>A narrower claim,<br>with inspectable evidence.</h2><details><summary>Study design and complete results</summary><p>Sixty seeded Gaussian linear SEM draws: 3, 4 and 6 variables, 20 draws each. Each was checked at zero, generating and dense trial weights, with and without interventions: 360 case/control/point rows. Every off-diagonal derivative was checked at three central-difference steps.</p><p>At step 0.00001, the released gradient’s median maximum error across the 180 intervention rows is 0.3247133751 (maximum 0.7612807299). The masked candidate’s maximum is 4.754997507 × 10⁻⁹. Both methods pass all 180 observations-only controls. An independent scalar calculation agrees with the candidate within 1.421085472 × 10⁻¹³.</p><p>The test tolerance was 0.00001. The candidate applies the intervention mask to each regime’s gradient contribution; the loss and variance estimate are unchanged.</p></details><details><summary>What has not been demonstrated</summary><p>No optimization, structural recovery, Perturb-seq or biological improvement has been measured. These authored small SEMs do not reproduce the paper’s benchmark. The finding applies to the pinned released implementation, not to every version or to the mathematical validity of the paper’s objective.</p><p>The independent checker was committed after the audit process started, before outputs were inspected. It verifies the result; it was not a separately frozen implementation before execution. The protocol and audit harness were committed before execution.</p></details><details><summary>Paper, source and reproduction</summary><p>Based on Albert Xue, Jingyou Rao, Sriram Sankararaman and Harold Pimentel’s <a href="https://arxiv.org/abs/2305.19215">dotears paper</a>, arXiv v2, and its <a href="https://github.com/asxue/dotears/tree/cf446d40f5b2940377ab094f1e157ccfb716cea3">MIT-licensed official implementation</a>, pinned at cf446d4. The full 54-page paper text was read, including proofs and sensitivity studies.</p><p><a href="https://github.com/Harsh23Kashyap/slope-check">Protocol, unchanged vendor source, raw evidence and independent checker</a>. This page loads the saved audit and verifies its SHA-256 before enabling the explorer; it does not fit a model in your browser.</p></details></section></main><footer><span>Harsh Kashyap · Independent code audit</span><a href="mailto:harsh.kashyap2001@gmail.com">Contact</a><a href="https://github.com/asxue/dotears">Original research & code ↗</a></footer></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="A numerical audit of the intervention loss gradient in the released dotears implementation."
+    />
+    <title>Slope Check · Intervention loss audit</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#explorer">Skip to the explorer</a>
+    <header>
+      <a class="wordmark" href="#">Slope Check<span> / dotears</span></a
+      ><a href="https://github.com/Harsh23Kashyap/slope-check"
+        >Code & evidence ↗</a
+      >
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <p class="eyebrow">A closer look at intervention learning</p>
+          <h1>The loss changes.<br />Does its slope?</h1>
+          <p class="lede">
+            An intervention removes incoming edges from the loss. Its derivative
+            should remove those same contributions.
+          </p>
+          <a class="primary" href="#explorer"
+            >Inspect a coordinate <span aria-hidden="true">↓</span></a
+          >
+        </div>
+        <aside aria-label="Measured finding">
+          <p class="eyebrow">Pinned implementation · authored data</p>
+          <div class="fraction">180<span> / 180</span></div>
+          <h2>intervention checks disagree</h2>
+          <p>
+            The released gradient exceeds the registered numerical tolerance.
+            Applying the same intervention mask passes all 180 checks.
+          </p>
+          <p class="quiet">
+            Derivative consistency only. Better graph recovery has not been
+            tested.
+          </p>
+        </aside>
+      </section>
+      <section id="explorer" tabindex="-1">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">01 / The workbench</p>
+            <h2>Follow one edge.</h2>
+          </div>
+          <p>
+            Pick a coefficient. Compare the returned slope with the loss’s
+            numerical derivative.
+          </p>
+        </div>
+        <div id="load" role="status">Loading the saved audit…</div>
+        <button id="retry" hidden>Retry loading evidence</button>
+        <div id="desk" hidden>
+          <form id="controls">
+            <label
+              >Variables<select id="dimension">
+                <option>3</option>
+                <option>4</option>
+                <option>6</option>
+              </select></label
+            ><label>Draw<select id="seed"></select></label
+            ><label
+              >Evaluation matrix<select id="point">
+                <option value="zero">Zero weights</option>
+                <option value="true">Generating weights</option>
+                <option value="dense" selected>Dense trial weights</option>
+              </select></label
+            ><label
+              >Loss regimes<select id="control">
+                <option value="false">Observations + interventions</option>
+                <option value="true">Observations only · control</option>
+              </select></label
+            ><label
+              >Difference step<select id="step">
+                <option value="0.0001">0.0001</option>
+                <option value="1e-05" selected>0.00001</option>
+                <option value="1e-06">0.000001</option>
+              </select></label
+            >
+          </form>
+          <div class="workbench">
+            <div class="matrix-wrap">
+              <h3>Coefficient map</h3>
+              <p class="quiet">
+                Rows: source. Columns: destination.<br />Select an incoming edge
+                to inspect its slope.
+              </p>
+              <div
+                id="matrix"
+                role="group"
+                aria-label="Choose an off-diagonal coefficient"
+              ></div>
+              <p id="selected" aria-live="polite"></p>
+              <p class="key">
+                <span class="swatch"></span> Error magnitude shown by fill
+              </p>
+            </div>
+            <div class="measurement">
+              <div class="chart-top">
+                <h3>Three slopes, one loss</h3>
+                <span id="verdict"></span>
+              </div>
+              <div
+                class="chart-scroll"
+                tabindex="0"
+                role="region"
+                aria-label="Slope comparison chart; scroll horizontally on small screens"
+              >
+                <svg
+                  id="chart"
+                  viewBox="0 0 660 240"
+                  role="img"
+                  aria-labelledby="chartTitle chartDesc"
+                >
+                  <title id="chartTitle">
+                    Coordinate derivative comparison
+                  </title>
+                  <desc id="chartDesc"></desc>
+                  <g id="plot"></g>
+                </svg>
+              </div>
+              <p class="chart-hint quiet">
+                On a narrow screen, scroll the chart horizontally to inspect its
+                full axis.
+              </p>
+              <dl id="numbers"></dl>
+              <p class="quiet">
+                The difference-step control checks numerical sensitivity. Both
+                analytic values stay fixed.
+              </p>
+            </div>
+          </div>
+          <div class="explain">
+            <div>
+              <p class="eyebrow">02 / Why the mask matters</p>
+              <h3 id="stage-title">1. Cut an incoming column</h3>
+              <p id="stage-text">
+                For an intervention on node j, the loss uses W with column j set
+                to zero. Changing a coefficient in that column cannot change
+                that regime’s loss.
+              </p>
+            </div>
+            <div class="stepper">
+              <button id="previous" aria-label="Previous explanation step">
+                ←</button
+              ><button id="play">Play explanation</button
+              ><button id="next" aria-label="Next explanation step">→</button>
+            </div>
+            <svg
+              viewBox="0 0 480 130"
+              role="img"
+              aria-label="A three-stage explanation: masked loss, unmasked gradient, matching masked gradient"
+            >
+              <path d="M80 64H400" stroke="#a18e7f" stroke-width="2" />
+              <g id="stage-nodes">
+                <circle cx="80" cy="64" r="28" />
+                <circle cx="240" cy="64" r="28" />
+                <circle cx="400" cy="64" r="28" />
+              </g>
+              <g fill="#f8f3e9" text-anchor="middle" font-size="20">
+                <text x="80" y="71">1</text>
+                <text x="240" y="71">2</text>
+                <text x="400" y="71">3</text>
+              </g>
+              <g text-anchor="middle" font-size="14" fill="#453f38">
+                <text x="80" y="120">Loss mask</text>
+                <text x="240" y="120">Returned slope</text>
+                <text x="400" y="120">Matched mask</text>
+              </g>
+            </svg>
+          </div>
+          <details>
+            <summary>
+              Exact values for every coordinate in this selection
+            </summary>
+            <div
+              class="table-scroll"
+              tabindex="0"
+              role="region"
+              aria-label="Coordinate results table"
+            >
+              <table>
+                <thead>
+                  <tr>
+                    <th>Edge</th>
+                    <th>Released slope</th>
+                    <th>Masked slope</th>
+                    <th>Numerical slope</th>
+                    <th>Released error</th>
+                  </tr>
+                </thead>
+                <tbody id="rows"></tbody>
+              </table>
+            </div>
+          </details>
+          <div class="review">
+            <div>
+              <h3>Keep a review note</h3>
+              <label for="note"
+                >Your interpretation · stored on this device</label
+              ><textarea
+                id="note"
+                rows="3"
+                maxlength="4000"
+                placeholder="What would you check before running an optimizer?"
+              ></textarea>
+              <p id="note-status" role="status"></p>
+            </div>
+            <div class="exports">
+              <button id="download">Download this check · JSON</button
+              ><button id="csv">Download coordinate table · CSV</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="reading">
+        <p class="eyebrow">03 / What this establishes</p>
+        <h2>A narrower claim,<br />with inspectable evidence.</h2>
+        <details>
+          <summary>Study design and complete results</summary>
+          <p>
+            Sixty seeded Gaussian linear SEM draws: 3, 4 and 6 variables, 20
+            draws each. Each was checked at zero, generating and dense trial
+            weights, with and without interventions: 360 case/control/point
+            rows. Every off-diagonal derivative was checked at three
+            central-difference steps.
+          </p>
+          <p>
+            At step 0.00001, the released gradient’s median maximum error across
+            the 180 intervention rows is 0.3247133751 (maximum 0.7612807299).
+            The masked candidate’s maximum is 4.754997507 × 10⁻⁹. Both methods
+            pass all 180 observations-only controls. An independent scalar
+            calculation agrees with the candidate within 1.421085472 × 10⁻¹³.
+          </p>
+          <p>
+            The test tolerance was 0.00001. The candidate applies the
+            intervention mask to each regime’s gradient contribution; the loss
+            and variance estimate are unchanged.
+          </p>
+        </details>
+        <details>
+          <summary>What has not been demonstrated</summary>
+          <p>
+            No optimization, structural recovery, Perturb-seq or biological
+            improvement has been measured. These authored small SEMs do not
+            reproduce the paper’s benchmark. The finding applies to the pinned
+            released implementation, not to every version or to the mathematical
+            validity of the paper’s objective.
+          </p>
+          <p>
+            The independent checker was committed after the audit process
+            started, before outputs were inspected. It verifies the result; it
+            was not a separately frozen implementation before execution. The
+            protocol and audit harness were committed before execution.
+          </p>
+        </details>
+        <details>
+          <summary>Paper, source and reproduction</summary>
+          <p>
+            Based on Albert Xue, Jingyou Rao, Sriram Sankararaman and Harold
+            Pimentel’s
+            <a href="https://arxiv.org/abs/2305.19215">dotears paper</a>, arXiv
+            v2, and its
+            <a
+              href="https://github.com/asxue/dotears/tree/cf446d40f5b2940377ab094f1e157ccfb716cea3"
+              >MIT-licensed official implementation</a
+            >, pinned at cf446d4. The full 54-page paper text was read,
+            including proofs and sensitivity studies.
+          </p>
+          <p>
+            <a href="https://github.com/Harsh23Kashyap/slope-check"
+              >Protocol, unchanged vendor source, raw evidence and independent
+              checker</a
+            >. This page loads the saved audit and verifies its SHA-256 before
+            enabling the explorer; it does not fit a model in your browser.
+          </p>
+        </details>
+      </section>
+    </main>
+    <footer>
+      <span>Harsh Kashyap · Independent code audit</span
+      ><a href="mailto:harsh.kashyap2001@gmail.com">Contact</a
+      ><a href="https://github.com/asxue/dotears">Original research & code ↗</a>
+    </footer>
+  </body>
+</html>
