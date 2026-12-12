@@ -1,0 +1,61 @@
+{
+  "source": "sources/dotears.pdf",
+  "paper": "dotears: Scalable, consistent DAG estimation using observational and interventional data",
+  "version": "arXiv 2305.19215 v2, 20 February 2024",
+  "pages": 54,
+  "extracted_lines": 2812,
+  "text_read_to_eof": true,
+  "read_ranges": [
+    [
+      1,
+      240
+    ],
+    [
+      241,
+      500
+    ],
+    [
+      501,
+      780
+    ],
+    [
+      781,
+      1080
+    ],
+    [
+      1081,
+      1390
+    ],
+    [
+      1391,
+      1680
+    ],
+    [
+      1681,
+      1970
+    ],
+    [
+      1971,
+      2120
+    ],
+    [
+      2121,
+      2460
+    ],
+    [
+      2461,
+      2812
+    ]
+  ],
+  "pdf_sha256": "5fd0537e2e8c4776b91a85ee3c20c721257b55ab290e3d7c3ba5ccd5f945640c",
+  "visual_figure_inspection": "pending",
+  "upstream_revision": "cf446d40f5b2940377ab094f1e157ccfb716cea3",
+  "upstream_license": "MIT; saved in sources/LICENSE",
+  "execution": "not started",
+  "notes": [
+    "Unequal alpha sensitivity already tested in supplement 7.8.2; do not present as new.",
+    "Proof uses sample independence through splitting; practical evaluation reuses full data.",
+    "Biological differential-expression validation deliberately ignores edge direction; association evidence does not establish causal direction.",
+    "Potential direction-stability diagnostic remains an unregistered hypothesis, not an observed improvement."
+  ]
+}

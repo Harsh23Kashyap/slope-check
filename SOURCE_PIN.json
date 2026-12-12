@@ -1,0 +1,7 @@
+{
+  "repo": "https://github.com/asxue/dotears",
+  "commit": "cf446d40f5b2940377ab094f1e157ccfb716cea3",
+  "license": "MIT",
+  "vendor_sha256": "6c00df1235a1ca06e5f264525dec48e5f7b7f90fd58e4eb56314d050be0f225c",
+  "paper_read_ledger": "PAPER_READ_COVERAGE.json"
+}
