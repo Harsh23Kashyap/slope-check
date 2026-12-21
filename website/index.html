@@ -8,6 +8,11 @@
       content="A numerical audit of the intervention loss gradient in the released dotears implementation."
     />
     <title>Slope Check · Intervention loss audit</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='6' fill='%23f8f3e9'/%3E%3Cpath d='M8 30h25M12 8v25M12 26l18-16' fill='none' stroke='%2320584a' stroke-width='3'/%3E%3Ccircle cx='23' cy='17' r='4' fill='%238c293e'/%3E%3C/svg%3E"
+    />
     <link rel="stylesheet" href="style.css" />
     <script src="app.js" defer></script>
   </head>
@@ -22,7 +27,7 @@
     <main>
       <section class="intro">
         <div>
-          <p class="eyebrow">A closer look at intervention learning</p>
+          <p class="eyebrow">Checking the dotears intervention loss</p>
           <h1>The loss changes.<br />Does its slope?</h1>
           <p class="lede">
             An intervention removes incoming edges from the loss. Its derivative
@@ -113,7 +118,7 @@
                 class="chart-scroll"
                 tabindex="0"
                 role="region"
-                aria-label="Slope comparison chart; scroll horizontally on small screens"
+                aria-label="Signed slope comparison chart"
               >
                 <svg
                   id="chart"
@@ -129,8 +134,8 @@
                 </svg>
               </div>
               <p class="chart-hint quiet">
-                On a narrow screen, scroll the chart horizontally to inspect its
-                full axis.
+                The three slopes share one signed axis and zero. Exact values
+                are below.
               </p>
               <dl id="numbers"></dl>
               <p class="quiet">
@@ -156,26 +161,12 @@
               ><button id="next" aria-label="Next explanation step">→</button>
             </div>
             <svg
-              viewBox="0 0 480 130"
+              id="stages"
+              viewBox="0 0 480 145"
               role="img"
               aria-label="A three-stage explanation: masked loss, unmasked gradient, matching masked gradient"
             >
-              <path d="M80 64H400" stroke="#a18e7f" stroke-width="2" />
-              <g id="stage-nodes">
-                <circle cx="80" cy="64" r="28" />
-                <circle cx="240" cy="64" r="28" />
-                <circle cx="400" cy="64" r="28" />
-              </g>
-              <g fill="#f8f3e9" text-anchor="middle" font-size="20">
-                <text x="80" y="71">1</text>
-                <text x="240" y="71">2</text>
-                <text x="400" y="71">3</text>
-              </g>
-              <g text-anchor="middle" font-size="14" fill="#453f38">
-                <text x="80" y="120">Loss mask</text>
-                <text x="240" y="120">Returned slope</text>
-                <text x="400" y="120">Matched mask</text>
-              </g>
+              <g id="stage-nodes"></g>
             </svg>
           </div>
           <details>
@@ -206,7 +197,7 @@
             <div>
               <h3>Keep a review note</h3>
               <label for="note"
-                >Your interpretation · stored on this device</label
+                >Your interpretation · JSON export includes this note</label
               ><textarea
                 id="note"
                 rows="3"
@@ -224,7 +215,7 @@
       </section>
       <section class="reading">
         <p class="eyebrow">03 / What this establishes</p>
-        <h2>A narrower claim,<br />with inspectable evidence.</h2>
+        <h2>The result and its limits.</h2>
         <details>
           <summary>Study design and complete results</summary>
           <p>
@@ -289,7 +280,9 @@
     <footer>
       <span>Harsh Kashyap · Independent code audit</span
       ><a href="mailto:harsh.kashyap2001@gmail.com">Contact</a
-      ><a href="https://github.com/asxue/dotears">Original research & code ↗</a>
+      ><a href="https://github.com/asxue/dotears"
+        >Original research & code ↗</a
+      >
     </footer>
   </body>
 </html>

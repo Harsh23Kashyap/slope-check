@@ -5,6 +5,11 @@ let evidence,
   selected = [0, 1],
   stage = 0,
   timer;
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
+let loadEpoch = 0;
+function ready() {
+  return Boolean(evidence && current && !$("desk").hidden);
+}
 const stages = [
   [
     "1. Cut an incoming column",
@@ -25,9 +30,14 @@ for (let n = 0; n < 20; n++)
 function stop() {
   clearInterval(timer);
   timer = undefined;
-  $("play").textContent = "Play explanation";
+  $("play").textContent = motion.matches
+    ? stage === 2
+      ? "Restart explanation"
+      : "Next explanation step"
+    : "Play explanation";
 }
 function showStage() {
+  drawStages();
   $("stage-title").textContent = stages[stage][0];
   $("stage-text").textContent = stages[stage][1];
   document
@@ -37,27 +47,31 @@ function showStage() {
   $("next").disabled = stage === 2;
 }
 $("previous").onclick = () => {
-  stop();
+  if (!ready()) return;
   stage = Math.max(0, stage - 1);
   showStage();
+  stop();
 };
 $("next").onclick = () => {
-  stop();
+  if (!ready()) return;
   stage = Math.min(2, stage + 1);
   showStage();
+  stop();
 };
 $("play").onclick = () => {
+  if (!ready()) return;
   if (timer) {
+    stop();
+    return;
+  }
+  if (motion.matches) {
+    stage = (stage + 1) % 3;
+    showStage();
     stop();
     return;
   }
   stage = 0;
   showStage();
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    stage = 1;
-    showStage();
-    return;
-  }
   $("play").textContent = "Pause explanation";
   timer = setInterval(() => {
     stage++;
@@ -78,6 +92,71 @@ function node(tag, attrs, text) {
   if (text !== undefined) el.textContent = text;
   return el;
 }
+function drawStages() {
+  const svg = $("stages");
+  const width = svg.getBoundingClientRect().width;
+  if (!width) return;
+  const vertical = width < 480;
+  svg.setAttribute("viewBox", `0 0 ${width} ${vertical ? 245 : 145}`);
+  const group = $("stage-nodes");
+  group.replaceChildren();
+  const centers = [0, 1, 2].map((i) =>
+    vertical ? [35, 40 + i * 80] : [(width * (i + 0.5)) / 3, 48],
+  );
+  const [start, end] = [centers[0], centers[2]];
+  group.append(
+    node("path", {
+      d: `M${start.join(" ")}L${end.join(" ")}`,
+      stroke: "#a18e7f",
+      "stroke-width": 2,
+      fill: "none",
+    }),
+  );
+  centers.forEach(([x, y], i) => {
+    group.append(
+      node("circle", {
+        cx: x,
+        cy: y,
+        r: 28,
+        class: i === stage ? "active" : "",
+      }),
+    );
+    group.append(
+      node(
+        "text",
+        {
+          x,
+          y: y + 6,
+          "text-anchor": "middle",
+          "font-size": 20,
+          fill: "#f8f3e9",
+        },
+        String(i + 1),
+      ),
+    );
+    group.append(
+      node(
+        "text",
+        {
+          x: vertical ? 80 : x,
+          y: vertical ? y + 5 : 110,
+          "text-anchor": vertical ? "start" : "middle",
+          "font-size": 14,
+          fill: "#453f38",
+        },
+        ["Loss mask", "Returned slope", "Matched mask"][i],
+      ),
+    );
+  });
+}
+new ResizeObserver(() => {
+  if (ready()) {
+    render();
+    drawStages();
+  }
+}).observe(document.querySelector(".measurement"));
+motion.addEventListener("change", stop);
+$("note").addEventListener("focus", stop);
 function render() {
   if (!evidence) return;
   const p = Number($("dimension").value),
@@ -94,6 +173,9 @@ function render() {
     Math.abs(c.native - c.finite_difference[step]),
   );
   const max = Math.max(...errors, 1e-5);
+  const focusedCell = $("matrix").contains(document.activeElement)
+    ? document.activeElement.getAttribute("aria-label")
+    : null;
   $("matrix").replaceChildren();
   $("matrix").style.gridTemplateColumns = `repeat(${p},1fr)`;
   for (let i = 0; i < p; i++)
@@ -114,6 +196,8 @@ function render() {
         );
         cell.style.background = `rgba(140,41,62,${0.04 + (0.32 * error) / max})`;
         cell.onclick = () => {
+          if (!ready()) return;
+          stop();
           selected = [i, j];
           render();
           $("matrix")
@@ -123,6 +207,12 @@ function render() {
       }
       $("matrix").append(cell);
     }
+  if (focusedCell) {
+    const retained = [...$("matrix").querySelectorAll("button")].find(
+      (b) => b.getAttribute("aria-label") === focusedCell,
+    );
+    retained?.focus({ preventScroll: true });
+  }
   const c = current.coordinates.find(
     (c) => c.i === selected[0] && c.j === selected[1],
   );
@@ -136,15 +226,17 @@ function render() {
     labels = ["Released", "Masked candidate", "Numerical reference"],
     colors = ["#8c293e", "#20584a", "#453f38"];
   const extent = Math.max(...values.map(Math.abs), 0.05) * 1.25;
-  const x = (v) => 160 + ((v + extent) / (2 * extent)) * 470;
+  const width = $("chart").getBoundingClientRect().width;
+  $("chart").setAttribute("viewBox", `0 0 ${width} 330`);
+  const x = (v) => 55 + ((v + extent) / (2 * extent)) * (width - 110);
   $("plot").replaceChildren();
   for (const tick of [-extent, 0, extent]) {
     $("plot").append(
       node("line", {
         x1: x(tick),
         x2: x(tick),
-        y1: 20,
-        y2: 195,
+        y1: 55,
+        y2: 285,
         stroke: tick === 0 ? "#9c8c78" : "#d1c5b5",
         "stroke-dasharray": tick === 0 ? "0" : "3 5",
       }),
@@ -152,15 +244,15 @@ function render() {
     $("plot").append(
       node(
         "text",
-        { x: x(tick), y: 222, "text-anchor": "middle", class: "tick" },
+        { x: x(tick), y: 318, "text-anchor": "middle", class: "tick" },
         tick.toPrecision(3),
       ),
     );
   }
   values.forEach((v, i) => {
-    const y = 45 + i * 65;
+    const y = 90 + i * 85;
     $("plot").append(
-      node("text", { x: 0, y: y + 5, "font-size": 14 }, labels[i]),
+      node("text", { x: 0, y: y - 20, "font-size": 14 }, labels[i]),
     );
     $("plot").append(
       node("line", {
@@ -206,7 +298,12 @@ function render() {
     $("rows").append(tr);
   }
 }
-$("controls").onchange = render;
+$("controls").onchange = () => {
+  if (!ready()) return;
+  stop();
+  render();
+};
+$("controls").onsubmit = (event) => event.preventDefault();
 function download(name, text, type) {
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = document.createElement("a");
@@ -215,7 +312,8 @@ function download(name, text, type) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-$("download").onclick = () =>
+$("download").onclick = () => {
+  if (!ready()) return;
   download(
     `slope-check-p${current.p}-draw${current.seed + 1}.json`,
     JSON.stringify(
@@ -231,7 +329,9 @@ $("download").onclick = () =>
     ),
     "application/json",
   );
+};
 $("csv").onclick = () => {
+  if (!ready()) return;
   const step = $("step").value;
   const rows = [
     [
@@ -261,7 +361,7 @@ try {
   $("note").value = localStorage.getItem("slope-check-note") || "";
 } catch {
   $("note-status").textContent =
-    "Device storage is unavailable. Downloads still include your note.";
+    "Device storage is unavailable. JSON downloads include your note.";
 }
 $("note").oninput = () => {
   try {
@@ -269,36 +369,56 @@ $("note").oninput = () => {
     $("note-status").textContent = "Saved on this device.";
   } catch {
     $("note-status").textContent =
-      "Could not save locally. Download to keep this note.";
+      "Could not save locally. Keep this tab open, or download JSON to keep your note.";
   }
 };
 async function load() {
+  const epoch = ++loadEpoch;
+  const retryFocused = document.activeElement === $("retry");
+  stop();
+  evidence = undefined;
+  current = undefined;
+  $("download").disabled = $("csv").disabled = true;
   $("retry").hidden = true;
   $("load").hidden = false;
   $("load").textContent = "Loading and verifying saved evidence…";
   $("desk").hidden = true;
   try {
     const [response, pinResponse] = await Promise.all([
-      fetch("audit.json"),
-      fetch("data-pin.json"),
+      fetch("audit.json", { cache: "no-store" }),
+      fetch("data-pin.json", { cache: "no-store" }),
     ]);
     if (!response.ok || !pinResponse.ok)
       throw Error("Evidence file could not be loaded.");
     const bytes = await response.arrayBuffer(),
       pin = await pinResponse.json();
+    if (
+      pin.sha256 !==
+      "d1c42085d9c5af41a80d6707230e0b8391cc3f55b04317140f7af73998bea1f7"
+    )
+      throw Error("Unexpected saved evidence pin.");
     const hash = Array.from(
       new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
     )
       .map((b) => b.toString(16).padStart(2, "0"))
       .join("");
     if (hash !== pin.sha256) throw Error("Evidence checksum did not match.");
+    if (epoch !== loadEpoch) return;
     evidence = JSON.parse(new TextDecoder().decode(bytes));
     if (evidence.rows.length !== 360)
       throw Error("The saved audit is incomplete.");
-    render();
-    $("load").hidden = true;
     $("desk").hidden = false;
+    render();
+    showStage();
+    $("load").hidden = true;
+    $("download").disabled = $("csv").disabled = false;
+    if (retryFocused) $("dimension").focus({ preventScroll: true });
   } catch (error) {
+    if (epoch !== loadEpoch) return;
+    evidence = undefined;
+    current = undefined;
+    $("desk").hidden = true;
+    $("download").disabled = $("csv").disabled = true;
     $("load").textContent =
       `${error.message} The explorer is unavailable until verified evidence loads.`;
     $("retry").hidden = false;

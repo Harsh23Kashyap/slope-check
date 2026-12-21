@@ -41,9 +41,6 @@ button {
   background: transparent;
   padding: 9px 18px;
   border-radius: 3px;
-  transition:
-    background 0.18s,
-    color 0.18s;
 }
 button:hover {
   background: #e6dccb;
@@ -137,7 +134,7 @@ h3 {
 .eyebrow {
   text-transform: uppercase;
   letter-spacing: 2px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: bold;
   color: var(--muted);
   margin-bottom: 20px;
@@ -228,7 +225,7 @@ select {
 }
 .workbench {
   display: grid;
-  grid-template-columns: 280px 1fr;
+  grid-template-columns: 300px minmax(0, 1fr);
   gap: 48px;
   padding: 36px 0;
 }
@@ -237,15 +234,16 @@ select {
 }
 #matrix {
   display: grid;
-  gap: 5px;
+  gap: 4px;
   margin-top: 20px;
-  max-width: 280px;
+  width: 100%;
+  max-width: 300px;
 }
 #matrix button {
   font: 13px/1.2 monospace;
   min-width: 0;
   padding: 4px;
-  aspect-ratio: 1;
+  height: 44px;
 }
 #matrix button[aria-pressed="true"] {
   box-shadow: inset 0 0 0 3px var(--ink);
@@ -295,7 +293,7 @@ select {
 }
 #plot .tick {
   fill: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
 }
 dl {
   display: grid;
@@ -348,9 +346,7 @@ dd {
 }
 #stage-nodes circle {
   fill: #655e55;
-  transition:
-    fill 0.25s,
-    r 0.25s;
+  transition: none;
 }
 #stage-nodes circle.active {
   fill: var(--green);
@@ -363,7 +359,7 @@ details {
 summary {
   font-size: 17px;
   cursor: pointer;
-  min-height: 36px;
+  min-height: 44px;
   padding-right: 10px;
 }
 details p {
@@ -447,7 +443,7 @@ footer {
     grid-template-columns: repeat(3, 1fr);
   }
   .workbench {
-    grid-template-columns: 220px 1fr;
+    grid-template-columns: 300px minmax(0, 1fr);
     gap: 25px;
   }
   .explain {
@@ -517,7 +513,7 @@ footer {
     gap: 20px;
   }
   #matrix {
-    max-width: 270px;
+    max-width: 300px;
   }
   .measurement {
     min-width: 0;
@@ -581,19 +577,20 @@ footer {
   overflow: auto;
 }
 .chart-scroll #chart {
-  min-width: 540px;
-}
-@media (min-width: 621px) {
-  .chart-scroll #chart {
-    min-width: 0;
-  }
+  min-width: 0;
 }
 
-.chart-hint {
-  display: none;
-}
-@media (max-width: 620px) {
-  .chart-hint {
-    display: block;
+@media (max-width: 900px) {
+  .workbench {
+    grid-template-columns: 1fr;
   }
+}
+.measurement {
+  min-width: 0;
+}
+#stages {
+  max-width: none;
+}
+.chart-hint {
+  display: block;
 }
