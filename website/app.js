@@ -189,7 +189,10 @@ function render() {
         const error = Math.abs(c.native - c.finite_difference[step]);
         cell.type = "button";
         cell.textContent = `${i + 1}→${j + 1}`;
-        cell.setAttribute("aria-label", `Inspect edge ${i + 1} to ${j + 1}`);
+        cell.setAttribute(
+          "aria-label",
+          `${i + 1}→${j + 1}. Inspect edge ${i + 1} to ${j + 1}`,
+        );
         cell.setAttribute(
           "aria-pressed",
           String(selected[0] === i && selected[1] === j),
@@ -201,7 +204,9 @@ function render() {
           selected = [i, j];
           render();
           $("matrix")
-            .querySelector(`[aria-label="Inspect edge ${i + 1} to ${j + 1}"]`)
+            .querySelector(
+              `[aria-label="${i + 1}→${j + 1}. Inspect edge ${i + 1} to ${j + 1}"]`,
+            )
             .focus();
         };
       }
