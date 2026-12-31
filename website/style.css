@@ -595,3 +595,22 @@ footer {
 .chart-hint {
   display: block;
 }
+
+@media (max-width: 480px) {
+  h1, h2, h3, .eyebrow { overflow-wrap: anywhere; }
+}
+
+@media (max-width: 420px) {
+  .stepper button {
+    max-inline-size: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+.controls select {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

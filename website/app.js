@@ -377,14 +377,16 @@ $("note").oninput = () => {
       "Could not save locally. Keep this tab open, or download JSON to keep your note.";
   }
 };
-async function load() {
+async function load(retrying = false) {
+  const retry = $("retry");
+  if (retry.getAttribute("aria-disabled") === "true") return;
+  if (retrying) retry.setAttribute("aria-disabled", "true");
   const epoch = ++loadEpoch;
-  const retryFocused = document.activeElement === $("retry");
   stop();
   evidence = undefined;
   current = undefined;
   $("download").disabled = $("csv").disabled = true;
-  $("retry").hidden = true;
+  if (!retrying) retry.hidden = true;
   $("load").hidden = false;
   $("load").textContent = "Loading and verifying saved evidence…";
   $("desk").hidden = true;
@@ -417,7 +419,8 @@ async function load() {
     showStage();
     $("load").hidden = true;
     $("download").disabled = $("csv").disabled = false;
-    if (retryFocused) $("dimension").focus({ preventScroll: true });
+    if (document.activeElement === retry) $("dimension").focus({ preventScroll: true });
+    retry.hidden = true;
   } catch (error) {
     if (epoch !== loadEpoch) return;
     evidence = undefined;
@@ -427,8 +430,10 @@ async function load() {
     $("load").textContent =
       `${error.message} The explorer is unavailable until verified evidence loads.`;
     $("retry").hidden = false;
+  } finally {
+    retry.removeAttribute("aria-disabled");
   }
 }
-$("retry").onclick = load;
+$("retry").onclick = () => load(true);
 showStage();
 load();
