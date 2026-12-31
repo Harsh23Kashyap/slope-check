@@ -17,7 +17,7 @@ python scripts/check_release.py
 python -m http.server 4534 --directory website
 ```
 
-To collect fresh outputs in a separate checkout, run `python scripts/audit.py` then `python scripts/check_audit.py`. These commands write `results/audit.json` and `results/summary.json`; preserve the recorded files before comparing. The saved fresh-run proof records byte-identical outputs on the original CPU environment. Dependency versions differ from the upstream paper's Linux/Python3.9 environment, which was not reproduced.
+To collect fresh outputs in a separate checkout, run `python scripts/audit.py` then `python scripts/check_audit.py`. These commands write `results/audit.json` and `results/summary.json`; preserve the recorded files before comparing. The saved fresh-run proof records byte-identical outputs on the original CPU environment. Dependency versions differ from the upstream paper's Linux/Python 3.9 environment, which was not reproduced.
 
 ## Evidence
 
@@ -29,4 +29,4 @@ To collect fresh outputs in a separate checkout, run `python scripts/audit.py` t
 
 ## Attribution
 
-Based on _dotears: Scalable, consistent DAG estimation using observational and interventional data_, Albert Xue, Jingyou Rao, Sriram Sankararaman and Harold Pimentel, [arXiv2305.19215v2](https://arxiv.org/abs/2305.19215). The unchanged source in `vendor/dotears.py` is from revision `cf446d40f5b2940377ab094f1e157ccfb716cea3`, under its retained [MIT license](vendor/LICENSE). This is an independent implementation audit, not an endorsed project or a reproduction of the paper's benchmark results.
+Based on _dotears: Scalable, consistent DAG estimation using observational and interventional data_, Albert Xue, Jingyou Rao, Sriram Sankararaman and Harold Pimentel, [arXiv:2305.19215v2](https://arxiv.org/abs/2305.19215). The unchanged source in `vendor/dotears.py` is from revision `cf446d40f5b2940377ab094f1e157ccfb716cea3`, under its retained [MIT license](vendor/LICENSE). This is an independent implementation audit, not an endorsed project or a reproduction of the paper's benchmark results.
